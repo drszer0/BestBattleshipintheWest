@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Best Battleship in the West</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1><span aria-hidden="true">★</span> Best Battleship in the West <span aria-hidden="true">★</span></h1>
+    <form id="new-game">
+      <label>Board
+        <select id="mode">
+          <option value="classic">Classic 10×10</option>
+          <option value="study">Study 8×8</option>
+        </select>
+      </label>
+      <label>Opponent
+        <select id="strategy"></select>
+      </label>
+      <button type="submit">New game</button>
+    </form>
+  </header>
+
+  <main>
+    <p id="message" role="status"></p>
+
+    <div id="placement" class="toolbar">
+      <div id="ship-tray" role="group" aria-label="Ship to place"></div>
+      <button type="button" id="rotate"></button>
+      <button type="button" id="randomize">Place randomly</button>
+      <button type="button" id="clear">Clear</button>
+      <button type="button" id="start" class="primary">Start the showdown</button>
+    </div>
+
+    <div class="boards">
+      <section class="panel" id="player-panel">
+        <h2>Your fleet</h2>
+        <div class="board" id="player-board" role="grid" aria-label="Your fleet"></div>
+        <ul class="fleet" id="player-fleet"></ul>
+      </section>
+      <section class="panel" id="enemy-panel">
+        <h2>Enemy waters</h2>
+        <div class="board" id="enemy-board" role="grid" aria-label="Enemy waters"></div>
+        <ul class="fleet" id="enemy-fleet"></ul>
+      </section>
+    </div>
+
+    <div class="records">
+      <section class="panel">
+        <h2>Tally</h2>
+        <table>
+          <thead><tr><th></th><th>Shots</th><th>Hits</th><th>Accuracy</th></tr></thead>
+          <tbody id="stats"></tbody>
+        </table>
+        <p class="legend">
+          <span class="key hit"></span> Hit
+          <span class="key miss"></span> Miss
+          <span class="key sunk"></span> Sunk
+        </p>
+      </section>
+      <section class="panel">
+        <h2>Telegraph log</h2>
+        <ol id="log" reversed></ol>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="game-over" aria-labelledby="result-title">
+    <h2 id="result-title"></h2>
+    <p id="result-detail"></p>
+    <button type="button" id="again" class="primary">Play again</button>
+    <button type="button" id="close">See the board</button>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
