@@ -16,7 +16,7 @@ def to_mask(cells):
     return mask 
 
 # Building of all possible placements that could be made for the ships, vertical & horizotal 
-# The  returned placements dict shows the size of the ship then its bitmask & 
+# The  returned placements dict shows the size of the ship then its bitmask 
 def build_placements():
     placements = {}
 
@@ -43,7 +43,7 @@ def build_placements():
 PLACEMENTS = build_placements()
 
 # This counts how many times a ship appears in a cell 
-# Have it set to 300 fitting in a cell to collect & 6000 so that it doesnt go on forever 
+# Have it set to 300 fleets that fit  to collect & 6000 so that it doesnt go on forever 
 def monte_carlo_counts(cpu, samples = 300, max_attempts = 6000):
     
     misses = cpu.tried_positions - cpu.hits
