@@ -1,3 +1,5 @@
+
+
 import time
 
 from game_env import (
@@ -12,7 +14,7 @@ from game_env import (
     attack
 )
 
-from cpu import CPU
+from CheckerboardAI import CheckerboardAI
 
 
 def print_board(board, attacks=None, hide_ships=False):
@@ -163,7 +165,7 @@ def play_game():
     player_guesses = create_board()
     cpu_attacks = create_board()
 
-    cpu = CPU()
+    cpu = CheckerboardAI()
 
     place_player_ships(player_board)
     place_random_ships(ai_board)
