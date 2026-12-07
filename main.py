@@ -122,7 +122,8 @@ def player_attack(ai_board, player_guesses):
 
 def cpu_attack(player_board, cpu_attacks, cpu):
 
-    position = cpu.choose_attack()
+    print("Backtracking")
+    position = cpu.backtrack()
 
     if position is None:
         return
@@ -142,7 +143,7 @@ def cpu_attack(player_board, cpu_attacks, cpu):
         x,
         y,
         result["hit"],
-        result["sunk"]
+        result["sunk"], player_board
     )
 
     if result["hit"]:
