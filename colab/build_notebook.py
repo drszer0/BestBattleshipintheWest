@@ -1,4 +1,8 @@
-"""Builds BattleshipUI.ipynb, a Colab notebook that runs the game by itself.
+"""Builds the two Colab notebooks. Each one runs by itself.
+
+- BattleshipUI.ipynb: play the game
+- BattleshipExperiments.ipynb: compare the computer players (experiments.py)
+
 
 Run it again after any code change:  python colab/build_notebook.py
 """
@@ -7,7 +11,6 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT = ROOT / "colab" / "BattleshipUI.ipynb"
 
 # Team files are included when present.
 GAME_FILES = ["game_env.py", "cpu.py", "CheckerboardAI.py", "MonteCarlo.py"]
@@ -51,8 +54,8 @@ def file_cell(path):
     return cell("code", f"%%writefile {path}\n{source}")
 
 
-def build():
-    cells = [
+def ui_cells():
+    return [
         cell("markdown", "## Best Battleship in the West: web interface\n\n"
              "Choose **Runtime > Run all**. The game appears under the last cell."),
         cell("code", "!mkdir -p ui/static"),
@@ -63,14 +66,42 @@ def build():
         cell("markdown", "### Play"),
         cell("code", RUN),
     ]
+
+
+def experiment_cells():
+    """Team files, then experiments.py split at its `# %%` markers."""
+    cells = [
+        cell("markdown", "## Best Battleship in the West: experiments\n\n"
+             "Choose **Runtime > Run all**. It takes a few minutes."),
+        cell("markdown", "### Game rules and computer players"),
+        *[file_cell(name) for name in GAME_FILES if (ROOT / name).exists()],
+    ]
+    script = (ROOT / "colab" / "experiments.py").read_text(encoding="utf-8")
+    for block in script.split("# %%")[1:]:
+        header, _, body = block.partition("\n")
+        body = body.strip("\n")
+        if "[markdown]" in header:
+            lines = [line[2:] for line in body.splitlines() if line.startswith("#")]
+            cells.append(cell("markdown", "\n".join(lines)))
+        else:
+            cells.append(cell("code", body))
+    return cells
+
+
+def write(name, cells):
     notebook = {
         "nbformat": 4,
         "nbformat_minor": 0,
         "metadata": {"kernelspec": {"name": "python3", "display_name": "Python 3"}},
         "cells": cells,
     }
-    OUTPUT.write_text(json.dumps(notebook, indent=1), encoding="utf-8")
-    print(f"Wrote {OUTPUT.relative_to(ROOT)} with {len(cells)} cells")
+    (ROOT / "colab" / name).write_text(json.dumps(notebook, indent=1), encoding="utf-8")
+    print(f"Wrote colab/{name} with {len(cells)} cells")
+
+
+def build():
+    write("BattleshipUI.ipynb", ui_cells())
+    write("BattleshipExperiments.ipynb", experiment_cells())
 
 
 if __name__ == "__main__":
