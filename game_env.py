@@ -103,6 +103,7 @@ def all_ships_sunk(board, attacks):
 
 
 def attack(board, attacks, x, y):
+    
     if not (0 <= x < BOARD_SIZE and 0 <= y < BOARD_SIZE):
         raise ValueError("Attack coordinates are out of bounds.")
 

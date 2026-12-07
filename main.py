@@ -1,3 +1,5 @@
+
+
 import time
 
 from game_env import (
@@ -12,8 +14,8 @@ from game_env import (
     attack
 )
 
-from cpu import CPU
-
+from CheckerboardAI import CheckerboardAI
+from MonteCarlo import MonteCarloCPU
 
 def print_board(board, attacks=None, hide_ships=False):
     print("   " + " ".join(f"{i:2}" for i in range(BOARD_SIZE)))
@@ -120,7 +122,8 @@ def player_attack(ai_board, player_guesses):
 
 def cpu_attack(player_board, cpu_attacks, cpu):
 
-    position = cpu.choose_attack()
+    print("Backtracking")
+    position = cpu.backtrack()
 
     if position is None:
         return
@@ -140,7 +143,7 @@ def cpu_attack(player_board, cpu_attacks, cpu):
         x,
         y,
         result["hit"],
-        result["sunk"]
+        result["sunk"], player_board
     )
 
     if result["hit"]:
@@ -163,7 +166,7 @@ def play_game():
     player_guesses = create_board()
     cpu_attacks = create_board()
 
-    cpu = CPU()
+    cpu = CheckerboardAI()
 
     place_player_ships(player_board)
     place_random_ships(ai_board)
