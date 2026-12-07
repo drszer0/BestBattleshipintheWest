@@ -142,7 +142,8 @@ def cpu_attack(player_board, cpu_attacks, cpu):
         x,
         y,
         result["hit"],
-        result["sunk"]
+        result["sunk"], 
+        result['ship']
     )
 
     if result["hit"]:
