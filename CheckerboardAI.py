@@ -91,6 +91,7 @@ class CheckerboardAI:
                 (algo_x >= BOARD_SIZE
                 or algo_y >= BOARD_SIZE)
                 and startPos_x > 0
+                and startPos_x + 2 < BOARD_SIZE
             ):
                 print("Passed second row")
     
@@ -149,7 +150,6 @@ class CheckerboardAI:
 
     #First step of attack move
     def backtrack(self):
-            print("hitlist length = ", len(self.hits))
             #Checks if the last hit sunk a ship and if the number of hits so far
             #is the same as the length of the ship that was sunk
             #If so, Stack of recorded hits is emptied and choose_attack is called
