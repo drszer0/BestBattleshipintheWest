@@ -13,7 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 # Team files are included when present.
-GAME_FILES = ["game_env.py", "cpu.py", "CheckerboardAI.py", "MonteCarlo.py"]
+GAME_FILES = [
+    "game_env.py", "cpu.py", "CheckerboardAI.py", "MonteCarlo.py", "PlacementDensity.py"
+]
 UI_FILES = [
     "ui/__init__.py",
     "ui/opponents.py",
@@ -31,7 +33,7 @@ if "server" in globals():
     server.shutdown()
     server.server_close()
 for name in list(sys.modules):
-    if name.split(".")[0] in ("ui", "game_env", "cpu", "CheckerboardAI", "MonteCarlo"):
+    if name.split(".")[0] in ("ui", "game_env", "cpu", "CheckerboardAI", "MonteCarlo", "PlacementDensity"):
         del sys.modules[name]
 
 from ui.server import start_in_background

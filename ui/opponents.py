@@ -24,6 +24,11 @@ try:
 except ImportError:
     MonteCarloCPU = None
 
+try:
+    from PlacementDensity import PlacementDensityCPU
+except ImportError:
+    PlacementDensityCPU = None
+
 
 class RandomShooter:
     def __init__(self, rng=random):
@@ -57,6 +62,8 @@ if CheckerboardAI is not None:
     STRATEGIES["checkerboard"] = ("Sheriff: checkerboard", CheckerboardAI)
 if MonteCarloCPU is not None:
     STRATEGIES["montecarlo"] = ("Marshal: Monte Carlo", MonteCarloCPU)
+if PlacementDensityCPU is not None:
+    STRATEGIES["placement_density"] = ("Placement Density", PlacementDensityCPU)
 
 
 class Opponent:
