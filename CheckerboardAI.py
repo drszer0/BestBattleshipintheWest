@@ -149,16 +149,17 @@ class CheckerboardAI:
 
     #First step of attack move
     def backtrack(self):
-
+            print("hitlist length = ", len(self.hits))
             #Checks if the last hit sunk a ship and if the number of hits so far
             #is the same as the length of the ship that was sunk
             #If so, Stack of recorded hits is emptied and choose_attack is called
-            if (self.last_hit_sunk == True and len(self.hits) == self.shipSize):
+            if (self.last_hit_sunk == True and len(self.hits) <= self.shipSize):
                 for i in range (0, self.shipSize):
                     self.hits.pop()
-                self.last_hit_sunk = False
-                self.shipSize = 0
-                return self.choose_attack()
+                    if (len(self.hits) == 0):
+                        self.last_hit_sunk = False
+                        self.shipSize = 0
+                        return self.choose_attack()
 
             #If a hit is recorded, each square around it is checked until another hit
             #If no available hits, most recent is popped from stack and Algo checks
