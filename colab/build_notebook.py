@@ -1,7 +1,7 @@
 """Builds the two Colab notebooks. Each one runs by itself.
 
 - BattleshipUI.ipynb: play the game
-- BattleshipExperiments.ipynb: compare the computer players (experiments.py)
+- BattleshipExperiments.ipynb: compare the computer players (experiments.py, dataset.py)
 
 
 Run it again after any code change:  python colab/build_notebook.py
@@ -70,15 +70,10 @@ def ui_cells():
     ]
 
 
-def experiment_cells():
-    """Team files, then experiments.py split at its `# %%` markers."""
-    cells = [
-        cell("markdown", "## Best Battleship in the West: experiments\n\n"
-             "Choose **Runtime > Run all**. It takes a few minutes."),
-        cell("markdown", "### Game rules and computer players"),
-        *[file_cell(name) for name in GAME_FILES if (ROOT / name).exists()],
-    ]
-    script = (ROOT / "colab" / "experiments.py").read_text(encoding="utf-8")
+def script_cells(name):
+    """A script in colab/, split into cells at its `# %%` markers."""
+    cells = []
+    script = (ROOT / "colab" / name).read_text(encoding="utf-8")
     for block in script.split("# %%")[1:]:
         header, _, body = block.partition("\n")
         body = body.strip("\n")
@@ -88,6 +83,19 @@ def experiment_cells():
         else:
             cells.append(cell("code", body))
     return cells
+
+
+def experiment_cells():
+    """Team files, then experiments.py with dataset.py before its last cell."""
+    cells = [
+        cell("markdown", "## Best Battleship in the West: experiments\n\n"
+             "Choose **Runtime > Run all**. It takes a few minutes."),
+        cell("markdown", "### Game rules and computer players"),
+        *[file_cell(name) for name in GAME_FILES if (ROOT / name).exists()],
+    ]
+    experiments = script_cells("experiments.py")
+    # The last experiments cell zips the results, so it stays at the end.
+    return cells + experiments[:-1] + script_cells("dataset.py") + experiments[-1:]
 
 
 def write(name, cells):
