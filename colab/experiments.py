@@ -44,6 +44,7 @@ from cpu import CPU
 from MonteCarlo import MonteCarloCPU, best_cell, monte_carlo_counts
 from PlacementDensity import PlacementDensityCPU
 from cpu import random_hunt
+from ui.opponents import RLShooter
 
 SIZE = game_env.BOARD_SIZE
 ALL_CELLS = [(row, column) for row in range(SIZE) for column in range(SIZE)]
@@ -86,9 +87,10 @@ PLAYERS = {
     "Monte Carlo": MonteCarloCPU,
     "Hunt-and-target + pattern": lambda: CPU(hunt_mode=pattern_hunt),
     "Placement Density": PlacementDensityCPU,
+    "RL PPO": RLShooter,
 }
 COLORS = dict(zip(
-    PLAYERS, ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#7950a0"],
+    PLAYERS, ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#7950a0",  "#16a085"],
     strict=True,
 ))
 
