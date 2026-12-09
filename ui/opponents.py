@@ -8,10 +8,18 @@ take a fifth argument named `ship` (name of the sunk ship) or `board`.
 import inspect
 import random
 import traceback
+from pathlib import Path
 
 import game_env
 from cpu import CPU
 from game_env import BOARD_SIZE
+
+try:
+    from sb3_contrib import MaskablePPO
+    from rl_env import BattleshipEnv
+except ImportError:
+    MaskablePPO = None
+    BattleshipEnv = None
 
 # These appear in the menu once their files are in the project folder.
 try:
@@ -53,6 +61,77 @@ class RandomShooter:
         pass
 
 
+class RLShooter:
+    """Use the trained PPO model as a web-game opponent."""
+
+    _model = None
+
+    def __init__(self, size=BOARD_SIZE, fleet=None):
+        if MaskablePPO is None or BattleshipEnv is None:
+            raise RuntimeError("Install the RL dependencies first.")
+
+        model_path = Path(__file__).resolve().parent.parent / "battleship_ppo"
+        if RLShooter._model is None:
+            RLShooter._model = MaskablePPO.load(str(model_path))
+        self.model = RLShooter._model
+        self.size = size
+        self.tried_positions = set()
+        self.attacks = game_env.create_board()
+        self.sunk_cells = set()
+        self.observer = BattleshipEnv()
+        self.ship_lengths = {
+            ship["name"]: ship["length"] for ship in (fleet or [])
+        }
+
+        for row in range(BOARD_SIZE):
+            for column in range(BOARD_SIZE):
+                if row >= size or column >= size:
+                    self.tried_positions.add((row, column))
+                    self.attacks[row][column] = game_env.MISS_SYMBOL
+
+    def choose_attack(self):
+        self.observer.attacks = self.attacks
+        self.observer.sunk_cells = self.sunk_cells
+        observation = self.observer._observation()
+        action, _ = self.model.predict(
+            observation,
+            action_masks=self.observer.action_masks(),
+            deterministic=True,
+        )
+        row, column = divmod(int(action), BOARD_SIZE)
+        self.tried_positions.add((row, column))
+        return row, column
+
+    def update(self, row, column, hit, sunk, ship=None):
+        self.attacks[row][column] = (
+            game_env.HIT_SYMBOL if hit else game_env.MISS_SYMBOL
+        )
+        if sunk and ship:
+            length = self.ship_lengths.get(ship)
+            if length:
+                self._mark_sunk_component(row, column, length)
+
+    def _mark_sunk_component(self, row, column, length):
+        hits = {
+            (r, c)
+            for r in range(self.size)
+            for c in range(self.size)
+            if self.attacks[r][c] == game_env.HIT_SYMBOL
+        }
+        component = set()
+        pending = [(row, column)]
+        while pending:
+            cell = pending.pop()
+            if cell in component or cell not in hits:
+                continue
+            component.add(cell)
+            r, c = cell
+            pending.extend(((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)))
+
+        if len(component) == length:
+            self.sunk_cells.update(component)
+
+
 # id -> (label shown in the menu, class)
 STRATEGIES = {
     "hunt": ("Deputy: hunt and target", CPU),
@@ -64,6 +143,8 @@ if MonteCarloCPU is not None:
     STRATEGIES["montecarlo"] = ("Marshal: Monte Carlo", MonteCarloCPU)
 if PlacementDensityCPU is not None:
     STRATEGIES["placement_density"] = ("Placement Density", PlacementDensityCPU)
+if MaskablePPO is not None and BattleshipEnv is not None:
+    STRATEGIES["rl"] = ("RL agent: PPO", RLShooter)
 
 
 class Opponent:
@@ -75,7 +156,11 @@ class Opponent:
         self.size = size
         self.rng = rng
         self.fired = set()
-        self.strategy = STRATEGIES[strategy_id][1]()
+        strategy_class = STRATEGIES[strategy_id][1]
+        if strategy_id == "rl":
+            self.strategy = strategy_class(size=size, fleet=fleet)
+        else:
+            self.strategy = strategy_class()
         # The strategies assume a 10x10 board. On a smaller one, mark the
         # cells outside it as already tried so they are never chosen.
         self.strategy.tried_positions.update(
