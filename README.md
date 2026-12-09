@@ -10,11 +10,11 @@ Install required packages:
 python -m pip install numpy gymnasium stable-baselines3 sb3-contrib torch
 ```
 
-# Web UI
+## Web UI
 
 A browser version of the game. Needs Python 3.10 or newer and nothing else.
 
-## Run it
+### Run it
 
 From the project folder:
 
