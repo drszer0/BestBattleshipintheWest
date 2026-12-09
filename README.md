@@ -17,6 +17,7 @@ A browser version of the game. Needs Python 3.10 or newer and nothing else.
 ### Run it
 
 From the project folder:
+
 *Note: if you want to compete against the reinforcement learning ai you must run this from the virtual environemnt
 ```
 python ui/server.py
